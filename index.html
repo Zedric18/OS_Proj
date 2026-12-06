@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LRU Page Replacement</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="toast" role="status"></div>
+<div id="owlwrap" aria-hidden="true"><div id="owlsay"></div>
+<svg id="owl" viewBox="0 0 120 130"><g class="oshake">
+<path class="o-ear" d="M22 36 L28 6 L50 30Z"/><path class="o-ear" d="M98 36 L92 6 L70 30Z"/>
+<ellipse class="o-body" cx="60" cy="76" rx="44" ry="48"/><ellipse class="o-belly" cx="60" cy="98" rx="26" ry="26"/>
+<path class="o-wing" d="M18 70 Q6 102 30 118 Q28 96 34 78Z"/><path class="o-wing" d="M102 70 Q114 102 90 118 Q92 96 86 78Z"/>
+<path class="o-mark" d="M48 90q4 4 8 0M64 90q4 4 8 0M56 101q4 4 8 0M46 111q4 4 8 0M66 111q4 4 8 0"/>
+<circle class="o-face" cx="42" cy="58" r="21"/><circle class="o-face" cx="78" cy="58" r="21"/>
+<defs><clipPath id="cl1"><circle cx="42" cy="58" r="15"/></clipPath><clipPath id="cl2"><circle cx="78" cy="58" r="15"/></clipPath></defs>
+<g class="eye"><circle class="o-eye" cx="42" cy="58" r="15"/><g class="pupil"><circle class="o-pupil" cx="42" cy="58" r="7.2"/><circle cx="44.6" cy="55.4" r="2.4" fill="#fff"/></g><rect class="lid" x="26" y="42" width="32" height="32" clip-path="url(#cl1)"/></g>
+<g class="eye"><circle class="o-eye" cx="78" cy="58" r="15"/><g class="pupil"><circle class="o-pupil" cx="78" cy="58" r="7.2"/><circle cx="80.6" cy="55.4" r="2.4" fill="#fff"/></g><rect class="lid" x="62" y="42" width="32" height="32" clip-path="url(#cl2)"/></g>
+<path class="o-beak" d="M54 70 L66 70 L60 85Z"/><path class="o-feet" d="M44 125h8M68 125h8"/>
+</g></svg></div>
+<aside class="app-sidebar" aria-label="Main navigation">
+  <a class="brand" href="#top"><img class="brand-mark" src="assets/lru-logo.png" alt="LRU logo"><span><b>LRU Lab</b><small>PAGE REPLACEMENT</small></span></a>
+  <p class="nav-label">WORKSPACE</p>
+  <a class="side-link active" href="#simulator"><span class="nav-icon">▦</span> Simulator</a>
+  <a class="side-link" href="#requests"><span class="nav-icon">≋</span> Page requests</a>
+  <a class="side-link" href="#results"><span class="nav-icon">▤</span> Results</a>
+  <a class="side-link" href="#timeline"><span class="nav-icon">◷</span> Timeline</a>
+  <a class="side-link" href="#about"><span class="nav-icon">ⓘ</span> About project</a>
+  <div class="sidebar-bottom"><span class="status-dot"></span><span>Local simulation</span></div>
+</aside>
+<div class="wrap" id="top">
+<header>
+  <div><h1>LRU Page Replacement</h1><p class="sub">Least Recently Used. Choose an example or enter your pages, then press Enter to watch every step.</p></div>
+  <div class="head-actions">
+    <a class="about-link" href="#about">About this project</a>
+    <button id="mode" class="mode" role="switch" aria-checked="false" aria-label="Switch between light and dark mode"><span class="ml">Light</span><span class="knob"></span><span class="ml">Dark</span></button>
+  </div>
+</header>
+
+<section class="card-s setup-card" id="simulator">
+  <div class="section-top"><div><p class="eyebrow">SIMULATION SETUP</p><h2>Configure your run</h2></div><span class="quiet-tag">LRU algorithm</span></div>
+  <div class="row">
+    <div class="grow"><label for="seq">1. Your pages (any words or numbers)</label><input type="text" id="seq" placeholder="example: cat dog cat bird" autocomplete="off"></div>
+    <div><label>2. Frames (1 to 20)</label><div class="sw"><button id="fm">Fewer</button><input type="number" id="nf" min="1" max="20" placeholder="3" aria-label="Number of frames"><button id="fp">More</button></div></div>
+    <div><label for="pre">Examples</label><select id="pre"><option value="">Choose</option><option value="7 0 1 2 0 3 0 4 2 3 0 3 2 1 2 0 1 7 0 1|3">Classic Numbers (3 Frames)</option><option value="home about home blog cart home about shop cart blog|3">Website Navigation (3 Frames)</option><option value="A B C D A B E A B C D E|3">Sample Page Sequence (3 Frames)</option><option value="A B C D A B E A B C D E|4">Sample Page Sequence (4 Frames)</option></select></div>
+    <button id="rnd">Random</button>
+  </div>
+</section>
+
+<section class="card-s requests-card" id="requests">
+  <div class="row" style="justify-content:space-between"><div><p class="eyebrow">INPUT SEQUENCE</p><h2 style="margin:0">Page requests</h2></div><input type="text" id="add" placeholder="add a page, press Enter" style="width:190px" maxlength="20" aria-label="Add a page"></div>
+  <div class="strip" id="refs"></div><div class="bar"><i id="prog"></i></div>
+</section>
+
+<section class="card-s memory-card">
+  <div class="section-top"><div><p class="eyebrow">LIVE MEMORY VIEW</p><h2>Simulation controls</h2></div><span class="live-tag" id="runStatus"><i></i> Ready</span></div>
+  <div class="row" style="margin-bottom:6px">
+    <button id="reset">Reset</button><button id="back">Back</button><button id="play" class="pri">Play</button><button id="next">Next step</button><button id="end">Skip to end</button>
+    <div class="control-set">
+      <div class="control-group">
+        <label for="spd">Playback speed</label>
+        <input type="range" id="spd" min="1" max="5" value="3" aria-describedby="speedValue">
+        <span id="speedValue" class="speed-value" aria-live="polite">3× Normal</span>
+      </div>
+      <div class="control-group">
+        <label for="sz">Card size</label>
+        <input type="range" id="sz" min="60" max="140" value="100">
+      </div>
+    </div>
+  </div>
+  <div id="lamps"></div>
+  <p id="cap">Ready. Choose an example or enter pages and press Enter.</p>
+  <h2>Memory frames</h2>
+  <div id="frames"></div>
+  <div class="info" id="info">Tap a frame to see its details.</div>
+  <div class="duo"><div><div class="lh"><span>Least recently used</span><span>Most recently used</span></div><div id="lane"></div></div>
+  <div><h2>Evicted pages</h2><div id="tray"></div></div></div>
+</section>
+
+<section class="card-s stats-card" id="results"><div class="section-top"><div><p class="eyebrow">RUN SUMMARY</p><h2>Performance overview</h2></div></div><div class="stats" id="stats"></div></section>
+<section class="card-s timeline-card" id="timeline"><div class="section-top"><div><p class="eyebrow">MEMORY HISTORY</p><h2>Execution timeline</h2></div><span class="quiet-tag">Select a step to inspect</span></div><div class="tw"><table id="tl"></table></div></section>
+
+<section class="card-s log-card">
+  <div class="section-top"><div><p class="eyebrow">PROCESS DETAILS</p><h2>Step-by-step explanation</h2></div></div>
+  <div class="legend"><span><i class="a"></i>HIT: solid</span><span><i class="b"></i>FAULT, empty frame: dashed</span><span><i class="c"></i>FAULT, replaced: double outline</span></div>
+  <ul id="log" aria-live="polite"></ul>
+</section>
+
+<section class="card-s about-card" id="about">
+  <div class="about-heading">
+    <div>
+      <p class="eyebrow">PROJECT INFORMATION</p>
+      <h2>Behind the simulator</h2>
+      <p class="about-intro">A simple interactive way to understand how Least Recently Used (LRU) page replacement works.</p>
+    </div>
+    <img class="project-mark" src="assets/lru-logo.png" alt="LRU logo">
+  </div>
+  <div class="about-grid">
+    <div class="about-panel">
+      <h3>About the project</h3>
+      <p>This simulator demonstrates how an operating system manages memory pages. It lets users enter page requests, choose the number of frames, and follow each hit, page fault, and replacement step by step.</p>
+    </div>
+    <div class="about-panel">
+      <h3>Tools and technologies</h3>
+      <div class="tech-list">
+        <span>HTML5 <small>Structure</small></span>
+        <span>CSS3 <small>Design & animation</small></span>
+        <span>JavaScript <small>Simulation logic</small></span>
+      </div>
+    </div>
+  </div>
+  <div class="developers">
+    <div class="developers-title">
+      <div><p class="eyebrow">THE PEOPLE BEHIND IT</p><h3>Meet the developers</h3></div>
+      <span class="team-label">GROUP 4</span>
+    </div>
+    <p class="developer-note">Project team and implementation details.</p>
+    <div class="developer-grid">
+      <div class="developer"><span class="dev-number">01</span><div><b>Acapuyan, Lea Alexxa</b><small>Group Member</small></div></div>
+      <div class="developer"><span class="dev-number">02</span><div><b>Dalan, April</b><small>Group Member</small></div></div>
+      <div class="developer"><span class="dev-number">03</span><div><b>Rabo, John Zedric</b><small>Group Member</small></div></div>
+      <div class="developer"><span class="dev-number">04</span><div><b>Subere, Christian Lloyd</b><small>Group Member</small></div></div>
+    </div>
+  </div>
+  <div class="about-footer"><span>LRU PAGE REPLACEMENT SIMULATOR</span><span>Made for learning</span></div>
+</section>
+</div>
+
+<script src="js/script.js" defer></script>
+</body>
+</html>
